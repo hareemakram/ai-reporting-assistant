@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulse KPI Analyst</title>
+  <meta name="description" content="AI reporting assistant: ask questions about monthly KPIs in plain English.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%236d5dfc'/><stop offset='1' stop-color='%2322d3ee'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><path d='M6 19h5l3-8 4 12 3-7h5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M6 19h5l3-8 4 12 3-7h5" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Pulse</div>
+        <div class="brand-sub">KPI Analyst</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" data-view="analyst">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Ask the analyst
+      </button>
+      <button class="nav-item" data-view="data">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        Data dictionary
+      </button>
+    </nav>
+
+    <div class="history">
+      <div class="history-head">
+        <span>Recent chats</span>
+        <button class="icon-btn" id="newChatBtn" title="New chat" aria-label="New chat">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="mode-pill" id="modePill"><span class="dot"></span><span id="modeText">Connecting…</span></div>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <h1 id="pageTitle">Business overview</h1>
+        <p class="subtitle" id="pageSubtitle">Monthly KPIs across regions, products and customers</p>
+      </div>
+      <div class="topbar-right">
+        <span class="range-pill" id="rangePill">—</span>
+      </div>
+    </header>
+
+    <!-- Overview -->
+    <section class="view active" id="view-overview">
+      <form class="ask-hero" id="heroForm">
+        <div class="ask-hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+        </div>
+        <input id="heroInput" type="text" autocomplete="off" placeholder="Ask anything about your KPIs, e.g. “Which region grew revenue the most last month?”">
+        <button class="btn primary" type="submit">Ask</button>
+      </form>
+
+      <div class="tiles" id="tiles">
+        <!-- skeletons -->
+        <div class="tile skeleton"></div><div class="tile skeleton"></div><div class="tile skeleton"></div><div class="tile skeleton"></div>
+        <div class="tile skeleton"></div><div class="tile skeleton"></div><div class="tile skeleton"></div><div class="tile skeleton"></div>
+      </div>
+
+      <div class="grid">
+        <div class="card span-2">
+          <div class="card-head">
+            <div><h3>Revenue by region</h3><p>Last 12 months, stacked</p></div>
+            <button class="chip ghost" data-ask="Show revenue by region over the last 12 months">Ask about this</button>
+          </div>
+          <div class="chart-box tall"><canvas id="regionChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Category mix</h3><p id="mixSub">Latest quarter</p></div>
+          </div>
+          <div class="chart-box tall"><canvas id="mixChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Revenue trend</h3><p>All months</p></div>
+            <button class="chip ghost" data-ask="How has revenue trended over the last 12 months?">Ask</button>
+          </div>
+          <div class="chart-box"><canvas id="revenueChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Churn rate</h3><p>Monthly, company-wide</p></div>
+            <button class="chip ghost" data-ask="Show churn rate by region over time">Ask</button>
+          </div>
+          <div class="chart-box"><canvas id="churnChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Top products</h3><p id="topSub">Latest month</p></div>
+            <button class="chip ghost" data-ask="Top 5 products by revenue this quarter">Ask</button>
+          </div>
+          <div class="chart-box"><canvas id="productChart"></canvas></div>
+        </div>
+        <div class="card span-3">
+          <div class="card-head">
+            <div><h3>Regional scorecard</h3><p id="scoreSub">Latest month</p></div>
+            <button class="chip ghost" data-ask="Did we hit our revenue targets last quarter?">Ask about targets</button>
+          </div>
+          <div class="table-wrap"><table class="data-table" id="regionTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analyst -->
+    <section class="view" id="view-analyst">
+      <div class="thread" id="thread">
+        <div class="empty" id="emptyState">
+          <div class="empty-orb" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/></svg>
+          </div>
+          <h2>What do you want to know?</h2>
+          <p>I write SQL against the KPI warehouse, run it safely, and explain the results with charts.</p>
+          <div class="suggestions" id="suggestions"></div>
+        </div>
+      </div>
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="Ask about revenue, churn, customers, products, regions…" autocomplete="off"></textarea>
+        <button class="btn primary send" id="sendBtn" type="submit" aria-label="Send">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+      <p class="composer-hint">Enter to send · Shift+Enter for a new line · Answers are generated from read-only SQL queries</p>
+    </section>
+
+    <!-- Data dictionary -->
+    <section class="view" id="view-data">
+      <div class="schema" id="schema"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
